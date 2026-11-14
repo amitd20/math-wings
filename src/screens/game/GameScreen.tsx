@@ -93,7 +93,8 @@ export function GameScreen({ modeId, userId }: { modeId: ModeId; userId: string 
             const egg = easterEgg(e.question.equation);
             if (egg === 'sixSeven') {
               audio.sixSeven(() => {
-                engine?.giggle(GIGGLE_COUNT);
+                // Match the wobble to the recorded giggle's length when there is one.
+                engine?.giggle(GIGGLE_COUNT, audio.giggleClipMs() ?? GIGGLE_COUNT * GIGGLE_STEP_MS);
                 audio.giggle(GIGGLE_COUNT, GIGGLE_STEP_MS);
               });
             } else if (egg === 'twenty') {

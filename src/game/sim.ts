@@ -143,8 +143,8 @@ export class GameSim {
   }
 
   /** Makes the avatar giggle `count` times (each giggle ≈ GIGGLE_STEP_MS). */
-  startGiggle(count: number): void {
-    const total = count * GIGGLE_STEP_MS;
+  startGiggle(count: number, totalMs = count * GIGGLE_STEP_MS): void {
+    const total = Math.max(200, totalMs);
     this.giggle = { count, totalMs: total, remainingMs: total };
     this.floaters.push({ x: this.avatarX + 40, y: this.avatar.y - 70, text: 'hehe!', ageMs: 0, color: '#9d4edd' });
   }

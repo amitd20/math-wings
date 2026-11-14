@@ -62,8 +62,8 @@ export class GameEngine {
   }
 
   /** Visual giggle wobble on the avatar. */
-  giggle(count: number): void {
-    this.sim.startGiggle(count);
+  giggle(count: number, totalMs?: number): void {
+    this.sim.startGiggle(count, totalMs);
   }
 
   pause(): void {

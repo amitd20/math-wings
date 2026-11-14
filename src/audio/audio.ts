@@ -1,5 +1,13 @@
 // Synthesized sounds and a gentle music loop (Web Audio API, no audio files).
 
+/**
+ * Optional recorded clips. Put files in public/sounds/ named like this
+ * (any of .mp3 / .m4a / .ogg / .wav), e.g. public/sounds/six-seven.mp3.
+ */
+export const CLIP_NAMES = ['six-seven', 'twenty', 'giggle'] as const;
+export type ClipName = (typeof CLIP_NAMES)[number];
+const CLIP_EXTENSIONS = ['mp3', 'm4a', 'ogg', 'wav'];
+
 type Sfx = 'flap' | 'correct' | 'wrong' | 'strike' | 'levelUp' | 'tick' | 'go' | 'reward' | 'gameOver' | 'click';
 
 class AudioManager {
@@ -11,6 +19,58 @@ class AudioManager {
   private musicTimer: number | null = null;
   private nextNoteTime = 0;
   private noteIndex = 0;
+
+  // ---------- Recorded clips (public/sounds/*) ----------
+  // If a clip file exists it is used instead of the synthesized/spoken fallback.
+
+  private clips = new Map<ClipName, AudioBuffer | null>();
+  private clipLoads = new Map<ClipName, Promise<AudioBuffer | null>>();
+
+  private loadClip(name: ClipName): Promise<AudioBuffer | null> {
+    let p = this.clipLoads.get(name);
+    if (!p) {
+      p = (async () => {
+        if (!this.ctx) return null;
+        for (const ext of CLIP_EXTENSIONS) {
+          try {
+            const res = await fetch(`${import.meta.env.BASE_URL}sounds/${name}.${ext}`);
+            if (!res.ok) continue;
+            const type = res.headers.get('content-type') ?? '';
+            if (type.includes('text/html')) continue; // dev-server fallback page, not audio
+            const buf = await this.ctx.decodeAudioData(await res.arrayBuffer());
+            this.clips.set(name, buf);
+            return buf;
+          } catch {
+            /* try the next extension */
+          }
+        }
+        this.clips.set(name, null);
+        return null;
+      })();
+      this.clipLoads.set(name, p);
+    }
+    return p;
+  }
+
+  /** The clip if it is already loaded (null = none / not loaded yet). */
+  private clip(name: ClipName): AudioBuffer | null {
+    return this.clips.get(name) ?? null;
+  }
+
+  private playClip(buf: AudioBuffer, vol = 1): void {
+    const ctx = this.ctx!;
+    const src = ctx.createBufferSource();
+    src.buffer = buf;
+    const g = ctx.createGain();
+    g.gain.value = vol;
+    src.connect(g).connect(this.master!);
+    src.start();
+  }
+
+  private clipReady(name: ClipName): AudioBuffer | null {
+    if (!this.soundOn || !this.ctx || this.ctx.state !== 'running') return null;
+    return this.clip(name);
+  }
 
   /** Must be called from a user gesture (browsers block audio before that). */
   unlock(): void {
@@ -26,6 +86,7 @@ class AudioManager {
       this.musicGain.connect(this.master);
     }
     if (this.ctx.state === 'suspended') void this.ctx.resume();
+    for (const name of CLIP_NAMES) void this.loadClip(name);
   }
 
   private tone(freq: number, start: number, dur: number, type: OscillatorType, vol: number, out?: AudioNode, slideTo?: number): void {
@@ -173,6 +234,13 @@ class AudioManager {
       onDone();
     };
     if (!this.soundOn) return finish();
+    const rec = this.clipReady('six-seven');
+    if (rec) {
+      this.duck(rec.duration * 1000 + 400);
+      this.playClip(rec);
+      setTimeout(finish, rec.duration * 1000);
+      return;
+    }
     this.duck(2200);
     if (!this.speechOk()) {
       this.hit();
@@ -196,6 +264,12 @@ class AudioManager {
   /** "TWENTY!" with a beat hit. */
   twenty(): void {
     if (!this.soundOn) return;
+    const rec = this.clipReady('twenty');
+    if (rec) {
+      this.duck(rec.duration * 1000 + 400);
+      this.playClip(rec);
+      return;
+    }
     this.duck(1500);
     if (!this.speechOk()) return this.hit(true);
     const synth = window.speechSynthesis;
@@ -205,9 +279,17 @@ class AudioManager {
     synth.speak(u);
   }
 
-  /** A cartoon "hee-hee-hee-hee" giggle, `count` bursts, GIGGLE_STEP_MS apart. */
+  /** Length of the giggle clip in ms, or null when the synthesized giggle is used. */
+  giggleClipMs(): number | null {
+    const rec = this.clipReady('giggle');
+    return rec ? rec.duration * 1000 : null;
+  }
+
+  /** A cartoon "hee-hee-hee-hee" giggle, `count` bursts, GIGGLE_STEP_MS apart (or the recorded clip). */
   giggle(count: number, stepMs = 170): void {
     if (!this.soundOn || !this.ctx || this.ctx.state !== 'running') return;
+    const rec = this.clip('giggle');
+    if (rec) return this.playClip(rec);
     const ctx = this.ctx;
     const t0 = ctx.currentTime + 0.02;
     for (let i = 0; i < count; i++) {
