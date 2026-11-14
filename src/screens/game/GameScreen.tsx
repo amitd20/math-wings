@@ -8,6 +8,7 @@ import { MODES, type ModeId } from '../../config/modes';
 import { LIVES } from '../../config/physics';
 import { actions, getData, notify } from '../../data/store';
 import { bestScores } from '../../data/selectors';
+import { easterEggPhrase } from '../../game/easterEggs';
 import { GameEngine } from '../../game/engine';
 import type { RunStats, SimEvent } from '../../game/sim';
 import { formatEquation } from '../../math/equations';
@@ -88,6 +89,10 @@ export function GameScreen({ modeId, userId }: { modeId: ModeId; userId: string 
             score: e.run.score,
           }));
           audio.play(e.correct ? 'correct' : 'wrong');
+          {
+            const phrase = easterEggPhrase(e.question.equation);
+            if (phrase) audio.say(phrase);
+          }
           checkLive(e.run);
           break;
         case 'strike':

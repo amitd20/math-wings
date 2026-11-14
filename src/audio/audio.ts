@@ -81,6 +81,21 @@ class AudioManager {
     }
   }
 
+  /** Speaks a short phrase with the browser's built-in voice (no audio files). Follows the sound setting. */
+  say(text: string, lang = 'en-US'): void {
+    if (!this.soundOn || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = lang;
+    const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
+    if (voice) u.voice = voice;
+    u.rate = 1.05;
+    u.pitch = 1.4;
+    u.volume = 1;
+    synth.speak(u);
+  }
+
   startMusic(): void {
     if (!this.musicOn || !this.ctx || this.musicTimer !== null) return;
     this.nextNoteTime = this.ctx.currentTime + 0.1;
