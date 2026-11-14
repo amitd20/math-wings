@@ -81,19 +81,166 @@ class AudioManager {
     }
   }
 
-  /** Speaks a short phrase with the browser's built-in voice (no audio files). Follows the sound setting. */
-  say(text: string, lang = 'en-US'): void {
-    if (!this.soundOn || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+  // ---------- Voice (Web Speech API) ----------
+
+  private noiseBuf: AudioBuffer | null = null;
+
+  private speechOk(): boolean {
+    return this.soundOn && typeof window !== 'undefined' && 'speechSynthesis' in window;
+  }
+
+  /**
+   * Picks the most natural-sounding English voice the device has.
+   * "Natural"/"Neural"/online voices (Edge, Windows 11, Android, iOS) sound far less robotic.
+   */
+  private bestVoice(): SpeechSynthesisVoice | undefined {
+    const voices = window.speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('en'));
+    const score = (v: SpeechSynthesisVoice) =>
+      (/natural|neural/i.test(v.name) ? 10 : 0) +
+      (/google us english|samantha|aria|jenny|ava|emma|ana|michelle|nova/i.test(v.name) ? 5 : 0) +
+      (/online/i.test(v.name) ? 3 : 0) +
+      (v.lang === 'en-US' ? 2 : 0) +
+      (/zira|david|mark|espeak/i.test(v.name) ? -4 : 0);
+    return voices.sort((a, b) => score(b) - score(a))[0];
+  }
+
+  private utter(text: string, opts: { rate?: number; pitch?: number } = {}): SpeechSynthesisUtterance {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    const v = this.bestVoice();
+    if (v) u.voice = v;
+    u.rate = opts.rate ?? 1.2;
+    u.pitch = opts.pitch ?? 1.2;
+    u.volume = 1;
+    return u;
+  }
+
+  /** Lowers the music for a moment so a voice line punches through. */
+  private duck(ms: number): void {
+    if (!this.ctx || !this.musicGain) return;
+    const g = this.musicGain.gain;
+    const t = this.ctx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setTargetAtTime(0.03, t, 0.03);
+    g.setTargetAtTime(0.12, t + ms / 1000, 0.2);
+  }
+
+  /** A punchy "beat drop" hit: kick + clap. */
+  private hit(big = false): void {
+    if (!this.soundOn || !this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    const t = ctx.currentTime;
+    // Kick.
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.frequency.setValueAtTime(big ? 190 : 160, t);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.18);
+    g.gain.setValueAtTime(0.9, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.25);
+    osc.connect(g).connect(this.master!);
+    osc.start(t);
+    osc.stop(t + 0.3);
+    // Clap (filtered noise burst).
+    if (!this.noiseBuf) {
+      this.noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.2, ctx.sampleRate);
+      const d = this.noiseBuf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    }
+    const n = ctx.createBufferSource();
+    n.buffer = this.noiseBuf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.value = 1400;
+    const ng = ctx.createGain();
+    ng.gain.setValueAtTime(big ? 0.55 : 0.4, t);
+    ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
+    n.connect(hp).connect(ng).connect(this.master!);
+    n.start(t);
+    n.stop(t + 0.15);
+    // Sparkle on the big hit.
+    if (big) [1047, 1319, 1568].forEach((f, i) => this.tone(f, t + 0.05 + i * 0.05, 0.18, 'triangle', 0.18));
+  }
+
+  /**
+   * "SIX! SEVEN!" — two hyped words, each landing on a beat hit. Calls onDone when finished
+   * (used to start the giggle). Works without speech too (just the beats).
+   */
+  sixSeven(onDone: () => void): void {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      onDone();
+    };
+    if (!this.soundOn) return finish();
+    this.duck(2200);
+    if (!this.speechOk()) {
+      this.hit();
+      setTimeout(() => this.hit(true), 380);
+      setTimeout(finish, 700);
+      return;
+    }
     const synth = window.speechSynthesis;
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text);
-    u.lang = lang;
-    const voice = synth.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang.slice(0, 2).toLowerCase()));
-    if (voice) u.voice = voice;
-    u.rate = 1.05;
-    u.pitch = 1.4;
-    u.volume = 1;
+    const six = this.utter('Six!', { rate: 1.3, pitch: 1.15 });
+    const seven = this.utter('Seven!', { rate: 1.2, pitch: 1.35 });
+    six.onstart = () => this.hit();
+    seven.onstart = () => this.hit(true);
+    seven.onend = finish;
+    seven.onerror = finish;
+    synth.speak(six);
+    synth.speak(seven);
+    setTimeout(finish, 2500); // safety net if the speech engine never reports "end"
+  }
+
+  /** "TWENTY!" with a beat hit. */
+  twenty(): void {
+    if (!this.soundOn) return;
+    this.duck(1500);
+    if (!this.speechOk()) return this.hit(true);
+    const synth = window.speechSynthesis;
+    synth.cancel();
+    const u = this.utter('Twenty!', { rate: 1.2, pitch: 1.3 });
+    u.onstart = () => this.hit(true);
     synth.speak(u);
+  }
+
+  /** A cartoon "hee-hee-hee-hee" giggle, `count` bursts, GIGGLE_STEP_MS apart. */
+  giggle(count: number, stepMs = 170): void {
+    if (!this.soundOn || !this.ctx || this.ctx.state !== 'running') return;
+    const ctx = this.ctx;
+    const t0 = ctx.currentTime + 0.02;
+    for (let i = 0; i < count; i++) {
+      const t = t0 + (i * stepMs) / 1000;
+      const f = 640 - i * 40 + Math.random() * 30;
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(f * 1.2, t);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.8, t + 0.12);
+      // Fast vibrato makes it sound like a laugh rather than a beep.
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.value = 28;
+      lfoGain.gain.value = f * 0.06;
+      lfo.connect(lfoGain).connect(osc.frequency);
+      // "ee" vowel-ish formant.
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.value = 2300;
+      bp.Q.value = 1.2;
+      const lp = ctx.createBiquadFilter();
+      lp.type = 'lowpass';
+      lp.frequency.value = 3500;
+      const g = ctx.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(0.5, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+      osc.connect(bp).connect(lp).connect(g).connect(this.master!);
+      osc.start(t);
+      lfo.start(t);
+      osc.stop(t + 0.16);
+      lfo.stop(t + 0.16);
+    }
   }
 
   startMusic(): void {

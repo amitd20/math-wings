@@ -40,7 +40,11 @@ export interface Floater {
   y: number;
   text: string;
   ageMs: number;
+  color?: string;
 }
+
+/** Length of one giggle wobble (keep in sync with the giggle sound spacing). */
+export const GIGGLE_STEP_MS = 170;
 
 export type SimEvent =
   | { type: 'question'; question: Question; stage: StageInfo }
@@ -88,6 +92,8 @@ export class GameSim {
   countdownMs = 0;
   countdownValue = 0;
   overMs = 0;
+  /** Visual-only giggle wobble (does not affect the hitbox). */
+  giggle = { count: 0, totalMs: 0, remainingMs: 0 };
   run: RunStats;
   private countdownStepMs = COUNTDOWN_STEP_MS;
   private started = false;
@@ -136,9 +142,18 @@ export class GameSim {
     this.emit({ type: 'flap' });
   }
 
+  /** Makes the avatar giggle `count` times (each giggle ≈ GIGGLE_STEP_MS). */
+  startGiggle(count: number): void {
+    const total = count * GIGGLE_STEP_MS;
+    this.giggle = { count, totalMs: total, remainingMs: total };
+    this.floaters.push({ x: this.avatarX + 40, y: this.avatar.y - 70, text: 'hehe!', ageMs: 0, color: '#9d4edd' });
+  }
+
   update(dtMs: number): void {
+    this.giggle.remainingMs = Math.max(0, this.giggle.remainingMs - dtMs);
     for (const f of this.floaters) f.ageMs += dtMs;
     this.floaters = this.floaters.filter((f) => f.ageMs < 1000);
+    if (this.floaters.length > 8) this.floaters.splice(0, this.floaters.length - 8);
     this.avatar.sinceFlapMs += dtMs;
 
     if (this.phase === 'countdown') return this.updateCountdown(dtMs);

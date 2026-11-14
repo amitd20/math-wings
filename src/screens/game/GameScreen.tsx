@@ -8,9 +8,9 @@ import { MODES, type ModeId } from '../../config/modes';
 import { LIVES } from '../../config/physics';
 import { actions, getData, notify } from '../../data/store';
 import { bestScores } from '../../data/selectors';
-import { easterEggPhrase } from '../../game/easterEggs';
+import { easterEgg, GIGGLE_COUNT } from '../../game/easterEggs';
 import { GameEngine } from '../../game/engine';
-import type { RunStats, SimEvent } from '../../game/sim';
+import { GIGGLE_STEP_MS, type RunStats, type SimEvent } from '../../game/sim';
 import { formatEquation } from '../../math/equations';
 import { translate, useT } from '../../i18n';
 import { goBack, navigate, setNavigationBlocker } from '../../router';
@@ -90,8 +90,15 @@ export function GameScreen({ modeId, userId }: { modeId: ModeId; userId: string 
           }));
           audio.play(e.correct ? 'correct' : 'wrong');
           {
-            const phrase = easterEggPhrase(e.question.equation);
-            if (phrase) audio.say(phrase);
+            const egg = easterEgg(e.question.equation);
+            if (egg === 'sixSeven') {
+              audio.sixSeven(() => {
+                engine?.giggle(GIGGLE_COUNT);
+                audio.giggle(GIGGLE_COUNT, GIGGLE_STEP_MS);
+              });
+            } else if (egg === 'twenty') {
+              audio.twenty();
+            }
           }
           checkLive(e.run);
           break;

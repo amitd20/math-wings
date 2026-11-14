@@ -246,10 +246,22 @@ export class Renderer {
     const ctx = this.ctx;
     const tilt = sim.phase === 'countdown' ? 0 : Math.max(-0.45, Math.min(0.7, a.vy / 900));
     const squash = a.sinceFlapMs < 120 ? 1 - 0.12 * Math.sin((a.sinceFlapMs / 120) * Math.PI) : 1;
+    // Giggle: a quick bouncy wobble, one per giggle (visual only, the hitbox does not move).
+    let wobble = 0;
+    let hop = 0;
+    let puff = 1;
+    const gg = sim.giggle;
+    if (gg.remainingMs > 0 && gg.totalMs > 0) {
+      const p = 1 - gg.remainingMs / gg.totalMs;
+      const fade = 1 - p * 0.4;
+      wobble = Math.sin(p * gg.count * Math.PI * 2) * 0.32 * fade;
+      hop = -Math.abs(Math.sin(p * gg.count * Math.PI)) * 22 * fade;
+      puff = 1 + Math.abs(Math.sin(p * gg.count * Math.PI)) * 0.1 * fade;
+    }
     ctx.save();
-    ctx.translate(sim.avatarX, a.y);
-    ctx.rotate(sim.phase === 'over' ? 1.2 : tilt);
-    ctx.scale(1 / squash, squash);
+    ctx.translate(sim.avatarX, a.y + hop);
+    ctx.rotate((sim.phase === 'over' ? 1.2 : tilt) + wobble);
+    ctx.scale(puff / squash, squash * puff);
     const h = AVATAR_SIZE;
     const w = h * 1.2;
     if (this.sprite) {
@@ -273,7 +285,7 @@ export class Renderer {
       ctx.lineWidth = 8;
       ctx.strokeStyle = '#fff';
       ctx.strokeText(f.text, f.x, f.y - t * 120);
-      ctx.fillStyle = GOOD;
+      ctx.fillStyle = f.color ?? GOOD;
       ctx.fillText(f.text, f.x, f.y - t * 120);
     }
     ctx.globalAlpha = 1;

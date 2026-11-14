@@ -61,6 +61,11 @@ export class GameEngine {
     if (!this.paused) this.sim.flap();
   }
 
+  /** Visual giggle wobble on the avatar. */
+  giggle(count: number): void {
+    this.sim.startGiggle(count);
+  }
+
   pause(): void {
     if (this.paused || this.sim.phase === 'over') return;
     this.paused = true;
