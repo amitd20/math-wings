@@ -56,7 +56,7 @@ export const he = {
   'user.deleteConfirm': 'למחוק את {name}? כל התוצאות והפרסים יימחקו.',
   'user.avatar.bird': 'ציפור',
   'user.avatar.owl': 'ינשוף',
-  'user.avatar.bee': 'דבורה',
+  'user.avatar.pig': 'חזרזיר',
   'user.avatar.dragon': 'דרקון',
 
   'ranks.title': 'טבלת אלופים',
@@ -212,7 +212,7 @@ export const en: Record<StringKey, string> = {
   'user.deleteConfirm': 'Delete {name}? All scores and rewards will be removed.',
   'user.avatar.bird': 'Bird',
   'user.avatar.owl': 'Owl',
-  'user.avatar.bee': 'Bee',
+  'user.avatar.pig': 'Piglet',
   'user.avatar.dragon': 'Dragon',
 
   'ranks.title': 'Leaderboard',

@@ -9,6 +9,14 @@ import { defaultData, SCHEMA_VERSION, type AppData, type GameRecord, type User }
 export const MIGRATIONS: Record<number, (data: any) => any> = {
   // Version 0 = data saved before versioning existed (no schemaVersion field).
   0: (d) => ({ ...d, schemaVersion: 1 }),
+  // v1 → v2: the bee avatar was replaced by the piglet.
+  1: (d) => ({
+    ...d,
+    schemaVersion: 2,
+    users: Array.isArray(d.users)
+      ? d.users.map((u: any) => (u && u.avatarId === 'bee' ? { ...u, avatarId: 'pig' } : u))
+      : d.users,
+  }),
 };
 
 export class MigrationError extends Error {}

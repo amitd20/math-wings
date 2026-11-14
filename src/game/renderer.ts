@@ -255,7 +255,7 @@ export class Renderer {
     if (this.sprite) {
       ctx.drawImage(this.sprite, -w / 2, -h / 2, w, h);
     } else {
-      ctx.fillStyle = '#ffd23f';
+      ctx.fillStyle = '#4d8bff';
       ctx.beginPath();
       ctx.arc(0, 0, h / 2, 0, Math.PI * 2);
       ctx.fill();

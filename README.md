@@ -67,7 +67,7 @@ physics.
 
 ## Data
 
-Everything is stored in `localStorage` under `mathwings:data` (schema version 1). To change the
+Everything is stored in `localStorage` under `mathwings:data` (schema version 2). To change the
 schema, bump `SCHEMA_VERSION` in `src/data/schema.ts` and add a migration in
 `src/data/migrations.ts`. Damaged data is backed up to `mathwings:corrupt-backup` and the app starts
 fresh. Face photos are cropped to 160×160 JPEG and never leave the device.

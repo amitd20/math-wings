@@ -1,7 +1,7 @@
 import type { ModeId } from '../config/modes';
 import type { AvatarId } from '../avatars/avatars';
 
-export const SCHEMA_VERSION = 1;
+export const SCHEMA_VERSION = 2;
 export const MAX_USERS = 12;
 
 export type Lang = 'he' | 'en';

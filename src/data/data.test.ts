@@ -86,8 +86,14 @@ describe('ranking', () => {
 describe('migrations and repository', () => {
   it('migrates unversioned (v0) data to the current version', () => {
     const out = sanitize(migrate({ users: [user('a')], games: [] }));
-    expect(out.schemaVersion).toBe(1);
+    expect(out.schemaVersion).toBe(2);
     expect(out.users).toHaveLength(1);
+  });
+
+  it('v1 → v2 turns bee avatars into the piglet and keeps others', () => {
+    const bee = { ...user('b'), avatarId: 'bee' };
+    const out = sanitize(migrate({ schemaVersion: 1, users: [bee, user('a')], games: [] }));
+    expect(out.users.map((u) => u.avatarId)).toEqual(['pig', 'bird']);
   });
 
   it('runs a chain of custom migrations in order', () => {

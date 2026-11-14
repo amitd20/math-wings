@@ -1,8 +1,8 @@
 // Original avatar art as SVG. The same SVG is used in the UI (<img>) and in the game (drawn to canvas),
 // so the face composite always looks the same everywhere.
 
-export type AvatarId = 'bird' | 'owl' | 'bee' | 'dragon';
-export const AVATAR_IDS: AvatarId[] = ['bird', 'owl', 'bee', 'dragon'];
+export type AvatarId = 'bird' | 'owl' | 'pig' | 'dragon';
+export const AVATAR_IDS: AvatarId[] = ['bird', 'owl', 'pig', 'dragon'];
 
 interface AvatarDef {
   /** Body markup drawn behind the face slot. */
@@ -18,10 +18,10 @@ interface AvatarDef {
 const DEFS: Record<AvatarId, AvatarDef> = {
   bird: {
     body: `
-      <path d="M14 46 L2 36 L6 52 L0 62 L16 60 Z" fill="#ff9f1c" stroke="#1d2b53" stroke-width="2.5" stroke-linejoin="round"/>
-      <ellipse cx="54" cy="55" rx="40" ry="35" fill="#ffd23f" stroke="#1d2b53" stroke-width="3"/>
-      <ellipse cx="58" cy="70" rx="24" ry="16" fill="#fff3b0"/>
-      <path d="M26 54 q12 -20 30 -6 q-8 20 -30 6z" fill="#ffb703" stroke="#1d2b53" stroke-width="2.5" stroke-linejoin="round"/>`,
+      <path d="M14 46 L2 36 L6 52 L0 62 L16 60 Z" fill="#2b59c3" stroke="#1d2b53" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="54" cy="55" rx="40" ry="35" fill="#4d8bff" stroke="#1d2b53" stroke-width="3"/>
+      <ellipse cx="58" cy="70" rx="24" ry="16" fill="#dbe8ff"/>
+      <path d="M26 54 q12 -20 30 -6 q-8 20 -30 6z" fill="#2b59c3" stroke="#1d2b53" stroke-width="2.5" stroke-linejoin="round"/>`,
     front: `<path d="M90 46 L112 54 L90 62 Z" fill="#fb8500" stroke="#1d2b53" stroke-width="2.5" stroke-linejoin="round"/>`,
     defaultFace: `
       <circle cx="72" cy="40" r="11" fill="#fff" stroke="#1d2b53" stroke-width="2.5"/>
@@ -47,23 +47,26 @@ const DEFS: Record<AvatarId, AvatarDef> = {
     face: { cx: 58, cy: 42, r: 21 },
     ring: '#8d5a3b',
   },
-  bee: {
+  pig: {
     body: `
-      <ellipse cx="40" cy="22" rx="18" ry="12" fill="#dff3ff" stroke="#1d2b53" stroke-width="2" opacity=".9" transform="rotate(-20 40 22)"/>
-      <ellipse cx="58" cy="20" rx="16" ry="11" fill="#dff3ff" stroke="#1d2b53" stroke-width="2" opacity=".9" transform="rotate(15 58 20)"/>
-      <path d="M8 58 L-2 62 L8 66 Z" fill="#1d2b53"/>
-      <ellipse cx="44" cy="60" rx="38" ry="28" fill="#ffd23f" stroke="#1d2b53" stroke-width="3"/>
-      <path d="M30 34 q-8 26 0 52 M46 32 q-8 28 0 56 M62 34 q-8 26 0 52" stroke="#1d2b53" stroke-width="9" fill="none" stroke-linecap="round"/>
-      <circle cx="86" cy="50" r="22" fill="#ffd23f" stroke="#1d2b53" stroke-width="3"/>`,
+      <path d="M16 58 q-12 -2 -9 -11 q6 -5 9 2 q2 7 -9 9" fill="none" stroke="#d9577f" stroke-width="3" stroke-linecap="round"/>
+      <path d="M34 40 q-10 -28 16 -34 q-4 10 4 18 q-14 -4 -4 16z" fill="#ffffff" stroke="#1d2b53" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M40 30 q4 -10 10 -14 M42 36 q6 -6 12 -8" stroke="#b9c3dc" stroke-width="2" fill="none" stroke-linecap="round"/>
+      <rect x="30" y="78" width="9" height="12" rx="4" fill="#ff8fab" stroke="#1d2b53" stroke-width="2.5"/>
+      <rect x="56" y="78" width="9" height="12" rx="4" fill="#ff8fab" stroke="#1d2b53" stroke-width="2.5"/>
+      <ellipse cx="50" cy="62" rx="36" ry="26" fill="#ffb3c7" stroke="#1d2b53" stroke-width="3"/>
+      <path d="M70 30 L66 14 L80 25 Z M88 26 L97 12 L98 30 Z" fill="#ff8fab" stroke="#1d2b53" stroke-width="2.5" stroke-linejoin="round"/>
+      <circle cx="82" cy="47" r="22" fill="#ffb3c7" stroke="#1d2b53" stroke-width="3"/>`,
     front: `
-      <path d="M80 30 q-4 -14 -12 -20 M92 30 q4 -14 12 -18" stroke="#1d2b53" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-      <circle cx="68" cy="10" r="4" fill="#1d2b53"/><circle cx="104" cy="12" r="4" fill="#1d2b53"/>`,
+      <ellipse cx="104" cy="52" rx="8" ry="10" fill="#ff8fab" stroke="#1d2b53" stroke-width="2.5"/>
+      <ellipse cx="102" cy="49" rx="1.8" ry="2.6" fill="#1d2b53"/><ellipse cx="106" cy="55" rx="1.8" ry="2.6" fill="#1d2b53"/>`,
     defaultFace: `
-      <circle cx="82" cy="46" r="5.5" fill="#1d2b53"/><circle cx="96" cy="46" r="5.5" fill="#1d2b53"/>
-      <circle cx="83.5" cy="44.5" r="1.7" fill="#fff"/><circle cx="97.5" cy="44.5" r="1.7" fill="#fff"/>
-      <path d="M82 58 q7 7 14 0" stroke="#1d2b53" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
-    face: { cx: 88, cy: 50, r: 18 },
-    ring: '#1d2b53',
+      <circle cx="76" cy="41" r="5" fill="#1d2b53"/><circle cx="90" cy="40" r="5" fill="#1d2b53"/>
+      <circle cx="77.5" cy="39.5" r="1.6" fill="#fff"/><circle cx="91.5" cy="38.5" r="1.6" fill="#fff"/>
+      <circle cx="74" cy="54" r="4.5" fill="#ff6b9a" opacity=".6"/>
+      <path d="M80 58 q5 4 10 0" stroke="#1d2b53" stroke-width="2.2" fill="none" stroke-linecap="round"/>`,
+    face: { cx: 81, cy: 47, r: 17 },
+    ring: '#d9577f',
   },
   dragon: {
     body: `

@@ -10,7 +10,7 @@ function StepArt({ step }: { step: number }) {
     return (
       <svg viewBox="0 0 200 140" className="howto-art" aria-hidden>
         <rect width="200" height="140" rx="16" fill="#bfe6ff" />
-        <circle cx="80" cy="60" r="20" fill="#ffd23f" stroke="#1d2b53" strokeWidth="3" />
+        <circle cx="80" cy="60" r="20" fill="#4d8bff" stroke="#1d2b53" strokeWidth="3" />
         <path d="M100 58 l12 4 l-12 4z" fill="#fb8500" />
         <path d="M80 100 v-14 M72 92 l8 -8 l8 8" stroke="#1d2b53" strokeWidth="4" fill="none" strokeLinecap="round" />
         <g className="tap-anim">
@@ -38,7 +38,7 @@ function StepArt({ step }: { step: number }) {
       <rect x="114" y="66" width="62" height="8" fill="#1d2b53" />
       <text x="145" y="44" textAnchor="middle" fontSize="22" fontWeight="800" fill="#1d2b53">12 ✓</text>
       <text x="145" y="112" textAnchor="middle" fontSize="22" fontWeight="800" fill="#1d2b53">13</text>
-      <circle cx="70" cy="36" r="16" fill="#ffd23f" stroke="#1d2b53" strokeWidth="3" />
+      <circle cx="70" cy="36" r="16" fill="#4d8bff" stroke="#1d2b53" strokeWidth="3" />
       <path d="M90 36 h20" stroke="#1d2b53" strokeWidth="3" strokeDasharray="4 4" />
     </svg>
   );
