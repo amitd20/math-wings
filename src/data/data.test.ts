@@ -3,7 +3,7 @@ import { MODES } from '../config/modes';
 import { migrate, MigrationError, sanitize } from './migrations';
 import { BACKUP_KEY, createRepository, STORAGE_KEY, type KeyValueStorage } from './repository';
 import { defaultData, type GameRecord, type User } from './schema';
-import { rankOf, ranking, scoreFor, topN, userStats } from './selectors';
+import { gamesPlayedForUser, rankOf, ranking, scoreFor, topN, userStats } from './selectors';
 
 function user(id: string): User {
   return { id, name: id, avatarId: 'bird', createdAt: 0, achievements: [], seenTutorial: true };
@@ -80,6 +80,33 @@ describe('ranking', () => {
     expect(s.boards.add10).toEqual({ score: 5, position: 1 });
     expect(s.boards.mul10).toEqual({ score: 0, position: null });
     expect(s.modesPlayed).toEqual(['add10', 'mul5']);
+  });
+});
+
+describe('MVP-001 completed games on player cards', () => {
+  it('MVP-T01: returns zero for a player with no games', () => {
+    expect(gamesPlayedForUser('a', [])).toBe(0);
+  });
+
+  it('MVP-T02: counts only games belonging to the requested player', () => {
+    const games = [
+      game('a', 'add10', 1, 1),
+      game('b', 'add20', 2, 2),
+      game('a', 'mul5', 3, 3),
+      game('b', 'mul10', 4, 4),
+    ];
+    expect(gamesPlayedForUser('a', games)).toBe(2);
+    expect(gamesPlayedForUser('b', games)).toBe(2);
+  });
+
+  it('MVP-T03: derives a fresh count when a game is added', () => {
+    const before = [game('a', 'add10', 2, 1)];
+    expect(gamesPlayedForUser('a', before)).toBe(1);
+    expect(gamesPlayedForUser('a', [...before, game('a', 'mul10', 2, 2)])).toBe(2);
+  });
+
+  it('MVP-T04: returns zero for an unknown user', () => {
+    expect(gamesPlayedForUser('missing', [game('a', 'add10', 1, 1)])).toBe(0);
   });
 });
 
