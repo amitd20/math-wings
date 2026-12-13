@@ -1,0 +1,15 @@
+schema: spec-driven
+context: |
+  Math Wings is a kid-friendly React + Vite + TypeScript offline-capable PWA deployed on GitHub Pages.
+  Current player profiles, scores and face photos live in device localStorage; no authentication backend exists.
+  Follow Minimal Necessary Change. Never implement fake client-only password authentication.
+rules:
+  proposal:
+    - Identify no-code resolution and the real trust boundary.
+    - Explicitly state compatibility of local player profiles and scores.
+  design:
+    - Include AS-IS and TO-BE Mermaid diagrams.
+    - Do not change the game engine or unrelated modules.
+    - Separate account authentication from local player profiles.
+  specs:
+    - Use stable AC-AUTH IDs and positive and negative scenarios.
