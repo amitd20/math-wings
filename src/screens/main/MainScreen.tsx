@@ -1,6 +1,7 @@
 import { audio } from '../../audio/audio';
 import { AvatarView } from '../../components/ui';
 import { MAX_USERS } from '../../data/schema';
+import { gamesPlayedForUser } from '../../data/selectors';
 import { actions, useAppData } from '../../data/store';
 import { useT } from '../../i18n';
 import { navigate } from '../../router';
@@ -40,6 +41,7 @@ export function MainScreen() {
                 >
                   <AvatarView avatarId={u.avatarId} face={u.faceImage} size={72} />
                   <span className="user-name">{u.name}</span>
+                  <span className="small muted">{t('user.gamesPlayed')}: {gamesPlayedForUser(u.id, data.games)}</span>
                   {isSel && <span className="selected-tag">✓ {t('main.selected')}</span>}
                 </button>
                 <button
