@@ -110,6 +110,11 @@ export function userStats(userId: string, users: User[], games: GameRecord[]): U
   };
 }
 
+/** Count recorded games for one player; no schema change required. */
+export function gamesPlayedForUser(userId: string, games: GameRecord[]): number {
+  return games.filter((record) => record.userId === userId).length;
+}
+
 export function scoreFor(correct: number, multiplier: number): number {
   return correct * multiplier;
 }
